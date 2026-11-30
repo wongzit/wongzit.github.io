@@ -75,3 +75,9 @@ footer{flex-wrap:wrap}
 .range-value input[type=range]{flex:1;min-width:0;width:0}
 .range-value input[type=number]{flex:0 0 70px;width:70px}
 @media(max-width:760px){.section-heading{align-items:flex-start}.summary-item>span{letter-spacing:.3px}.chart-actions{width:100%}.segmented button{font-size:13px}.table-actions input{width:min(165px,50vw)}}
+
+.chart-actions .curve-csv { width: auto; padding: 0 10px; color: var(--teal); font-size: 13px; white-space: nowrap; }
+
+.curve-export-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.curve-export-controls label { font-size: 13px; }
+.curve-export-controls input[type=number] { width: 5.5em; min-height: 30px; padding: 4px 6px; }

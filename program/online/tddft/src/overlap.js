@@ -5,7 +5,7 @@
  * channels remain unavailable rather than being replaced with scientific zero.
  * In emission mode each file independently supplies its own Gaussian state 1.
  */
-import { generateSpectrum, generateWavelengthSpectrum } from './spectrum.js';
+import { generateSpectrum, generateWavelengthSpectrum } from './spectrum.js?v=f35a7625b86c';
 
 const CHANNELS = ['uv', 'ecd'];
 const finite = (value) => typeof value === 'number' && Number.isFinite(value);
@@ -180,7 +180,7 @@ function generate(entries, options, wavelength) {
       sumConvention: sum.metadata.sumConvention,
       normalizationDivisors: { series: Object.fromEntries(series.map(({ id, spectrum }) => [id,
         { ...spectrum.metadata.normalizationDivisors }])), sum: { ...sum.metadata.normalizationDivisors } },
-      ...(wavelength ? { wavelengthStepNm: 0.5, sourceAxis: options.axis ?? 'nm' } : {}),
+      ...(wavelength ? { wavelengthStepNm: sum.metadata.wavelengthStepNm, sourceAxis: options.axis ?? 'nm' } : {}),
     },
   };
 }
@@ -195,7 +195,7 @@ export function generateOverlapSpectrum(entries, options = {}) {
   return generate(entries, options, false);
 }
 
-/** Exact 0.5 nm common grid, directly evaluated with the existing model. */
+/** Common anchored wavelength grid; options.wavelengthStepNm defaults to 0.5. */
 export function generateWavelengthOverlapSpectrum(entries, options = {}) {
   return generate(entries, options, true);
 }

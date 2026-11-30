@@ -315,16 +315,23 @@ function computeSpectrum(states, options = {}, sampleGrid = null) {
 }
 
 /**
- * Evaluate the same model at every exact 0.5 nm grid position inside the current
- * display window. minX/maxX are interpreted in options.axis (nm by default),
- * then transformed to wavelength. This evaluates profiles, not interpolation.
+ * Evaluate the same model on a wavelength grid inside the current display
+ * window. options.wavelengthStepNm is a positive finite interval in nm and
+ * defaults to 0.5 when omitted. Positions are anchored at integer multiples of
+ * the interval, rather than at the window minimum. minX/maxX are interpreted
+ * in options.axis, then transformed to wavelength. Profiles are evaluated
+ * directly; this is not interpolation of the screen curve.
  * Pass a displayed spectrum's metadata.normalizationDivisors with normalize:true
  * to retain its scale. No more than 50000 rows are permitted. A narrower window
- * may contain zero or one half-nanometer grid positions; these remain valid.
+ * may contain zero or one grid positions; these remain valid.
  */
 export function generateWavelengthSpectrum(states, options = {}) {
   if (!options || typeof options !== 'object' || Array.isArray(options)) {
     throw new TypeError('Spectrum options must be an object.');
+  }
+  const stepNm = options.wavelengthStepNm === undefined ? 0.5 : options.wavelengthStepNm;
+  if (!finite(stepNm) || stepNm <= 0) {
+    throw new RangeError('Wavelength interval must be a finite positive number in nm.');
   }
   const preview = computeSpectrum(states, { ...options, points: 2 });
   const sourceAxis = preview.metadata.axis;
@@ -339,18 +346,36 @@ export function generateWavelengthSpectrum(states, options = {}) {
       const nearest = Math.round(value);
       return Math.abs(value - nearest) <= 16 * Number.EPSILON * Math.max(1, Math.abs(value)) ? nearest : value;
     };
-    const firstIndex = Math.ceil(snapInteger(minX * 2));
-    const lastIndex = Math.floor(snapInteger(maxX * 2));
+    const firstIndex = Math.max(1, Math.ceil(snapInteger(minX / stepNm)));
+    const lastIndex = Math.floor(snapInteger(maxX / stepNm));
     const count = Math.max(0, lastIndex - firstIndex + 1);
-    if (!Number.isSafeInteger(firstIndex) || !Number.isSafeInteger(lastIndex) || count > 50000) {
-      throw new RangeError('The 0.5 nm curve export exceeds 50000 rows. Narrow the plot range.');
+    if (!Number.isSafeInteger(firstIndex) || !Number.isSafeInteger(lastIndex)) {
+      throw new RangeError('The selected wavelength interval is too small for the numeric precision of this plot range. Increase the interval.');
     }
-    const grid = Array.from({ length: count }, (_, i) => (firstIndex + i) / 2);
+    if (count > 50000) {
+      throw new RangeError(`The ${stepNm} nm curve export exceeds 50000 rows. Increase the wavelength interval or narrow the plot range.`);
+    }
+    // Multiply the decimal interval by an integer without accumulated stepping
+    // error or visible artifacts such as 400.20000000000005 for a 0.1 nm grid.
+    // Converting the exact decimal product to Number rounds only once.
+    const [mantissa, exponentText = '0'] = stepNm.toString().split('e');
+    const [whole, fraction = ''] = mantissa.split('.');
+    const coefficient = BigInt(`${whole}${fraction}`);
+    const exponent = Number(exponentText) - fraction.length;
+    let previous = 0;
+    const grid = Array.from({ length: count }, (_, i) => {
+      const x = Number(`${BigInt(firstIndex + i) * coefficient}e${exponent}`);
+      if (!finite(x) || x <= previous) {
+        throw new RangeError('The selected wavelength interval cannot be represented distinctly in this plot range. Increase the interval.');
+      }
+      previous = x;
+      return x;
+    });
     output = computeSpectrum(states, { ...options, axis: 'nm', minX, maxX, points: 2 }, grid);
-    if (!grid.length) output.warnings.push('The selected window contains no 0.5 nm sampling-grid positions.');
+    if (!grid.length) output.warnings.push(`The selected window contains no ${stepNm} nm sampling-grid positions.`);
   }
-  output.metadata.wavelengthStepNm = 0.5;
-  output.metadata.sampling = 'Exact 0.5 nm grid; direct profile evaluation.';
+  output.metadata.wavelengthStepNm = stepNm;
+  output.metadata.sampling = `Exact ${stepNm} nm grid; direct profile evaluation.`;
   output.metadata.sourceAxis = sourceAxis;
   output.metadata.sourceWindow = { minX: preview.minX, maxX: preview.maxX, unit: preview.units.x };
   return output;

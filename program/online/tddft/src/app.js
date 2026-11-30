@@ -1,9 +1,9 @@
-import { generateSpectrum, generateWavelengthSpectrum } from './spectrum.js';
+import { generateSpectrum, generateWavelengthSpectrum } from './spectrum.js?v=f35a7625b86c';
 import { formatContributionPercentage } from './contributions.js';
-import { buildCurveRows, buildStickRows } from './exports.js';
+import { buildCurrentCurveRows, buildStickRows } from './exports.js?v=2cebf376a0ed';
 import { calculateTransitionProperties } from './transition-properties.js';
 import { createMoleculeViewer } from './molecule-viewer.js';
-import { generateOverlapSpectrum, generateWavelengthOverlapSpectrum } from './overlap.js';
+import { generateOverlapSpectrum, generateWavelengthOverlapSpectrum } from './overlap.js?v=63740c241122';
 import { drawOverlapChart, overlapStyle } from './overlap-chart.js';
 
 const $ = (id) => document.getElementById(id);
@@ -60,6 +60,10 @@ function isEmission() { return $('family').value === 'emission'; }
 function spectrumStates() { return isEmission() ? states().filter((s) => s.number === 1) : states(); }
 function seriesNames() { return isEmission() ? { uv: 'FL', ecd: 'CPL' } : { uv: 'UV–vis', ecd: 'ECD' }; }
 function isOverlap() { return state.mode === 'overlap' && state.files.length > 1; }
+function visibleChannels() {
+  const mode = isOverlap() ? state.overlapChannel : state.mode;
+  return mode === 'both' ? ['uv', 'ecd'] : [mode];
+}
 function overlapEntries() {
   return state.files.map((file, index) => {
     const job = file.result.jobs[file.selectedJobIndex ?? 0];
@@ -199,6 +203,19 @@ function fitRange() {
   } catch { /* The visible validation message is rendered with the spectrum. */ }
 }
 
+function updateCurveExportLabels() {
+  const input = $('csv-interval');
+  const interval = input.valueAsNumber;
+  const valid = Number.isFinite(interval) && interval > 0;
+  input.setCustomValidity(valid ? '' : 'Enter a wavelength interval greater than zero.');
+  const intervalLabel = valid ? ` (${interval} nm)` : '';
+  const names = seriesNames();
+  const prefix = isOverlap() ? $('overlap-sum').checked ? 'Sum · ' : 'Active file · ' : '';
+  for (const channel of ['uv', 'ecd']) {
+    $(`export-spectrum-${channel}`).textContent = `${prefix}${names[channel]} curve · CSV${intervalLabel}`;
+  }
+}
+
 function render() {
   renderOverlapControls();
   const all = states();
@@ -217,9 +234,7 @@ function render() {
   document.querySelector('[data-mode="ecd"]').textContent = names.ecd;
   $('legend-uv').textContent = names.uv;
   $('legend-ecd').textContent = names.ecd;
-  const exportPrefix = isOverlap() ? $('overlap-sum').checked ? 'Sum · ' : 'Active file · ' : '';
-  $('export-spectrum-uv').textContent = `${exportPrefix}${names.uv} curve · CSV (0.5 nm)`;
-  $('export-spectrum-ecd').textContent = `${exportPrefix}${names.ecd} curve · CSV (0.5 nm)`;
+  updateCurveExportLabels();
   $('export-sticks').textContent = `${isOverlap() ? 'Active file · ' : ''}Oscillator strengths · CSV`;
   $('export-states').textContent = `${isOverlap() ? 'Active file · ' : ''}Excited states · CSV`;
   $('spectrum-chart').setAttribute('aria-label', `${names.uv} and ${names.ecd} spectra`);
@@ -280,7 +295,10 @@ function render() {
   $('export-spectrum-uv').disabled = !have || !curveSpectrum?.points.length || !curveSpectrum.metadata.availableUvStates;
   $('export-spectrum-ecd').disabled = !have || !curveSpectrum?.points.length || !curveSpectrum.metadata.availableEcdStates;
   $('export-sticks').disabled = !have || !state.spectrum?.sticks.length;
-  $('export-svg').disabled = !have || !(isOverlap() ? state.overlap?.sum : state.spectrum)?.points.length;
+  const displayed = isOverlap() ? state.overlap?.sum : state.spectrum;
+  $('export-svg').disabled = !have || !displayed?.points.length;
+  $('export-current-csv').disabled = !displayed?.points.length || !visibleChannels().some(channel =>
+    displayed.metadata[channel === 'uv' ? 'availableUvStates' : 'availableEcdStates'] > 0);
   renderTable();
   renderDetail();
 }
@@ -486,7 +504,8 @@ $('family').addEventListener('change', () => {
 ['shift', 'range-min', 'range-max'].forEach((id) => $(id).addEventListener('input', render));
 $('axis').addEventListener('change', () => { $('range-unit').textContent = axisUnit[$('axis').value]; $('range-min').step = $('axis').value === 'ev' ? '.1' : '1'; $('range-max').step = $('axis').value === 'ev' ? '.1' : '1'; fitRange(); render(); });
 $('auto-range').addEventListener('click', () => { fitRange(); render(); });
-$('reset-settings').addEventListener('click', () => { $('family').value = 'absorption'; $('shape').value = 'gaussian'; $('fwhm').value = '.4'; $('fwhm-value').value = '.40'; $('shift').value = '0'; $('axis').value = 'nm'; $('range-unit').textContent = 'nm'; $('gauge').value = 'length'; $('normalize').checked = false; $('show-sticks').checked = true; $('range-min').value = 180; $('range-max').value = 650; if (states().length) fitRange(); render(); });
+$('csv-interval').addEventListener('input', updateCurveExportLabels);
+$('reset-settings').addEventListener('click', () => { $('csv-interval').value = $('csv-interval').defaultValue; $('family').value = 'absorption'; $('shape').value = 'gaussian'; $('fwhm').value = '.4'; $('fwhm-value').value = '.40'; $('shift').value = '0'; $('axis').value = 'nm'; $('range-unit').textContent = 'nm'; $('gauge').value = 'length'; $('normalize').checked = false; $('show-sticks').checked = true; $('range-min').value = 180; $('range-max').value = 650; if (states().length) fitRange(); render(); });
 document.querySelectorAll('[data-mode]').forEach((button) => button.addEventListener('click', () => {
   const wasOverlap = isOverlap();
   if (button.dataset.mode === 'overlap' && !wasOverlap) state.overlapChannel = state.mode;
@@ -547,19 +566,40 @@ $('export-states').addEventListener('click', () => {
   const rows = states().map((s) => [active().result.filename, active().job.id, active().job.label, String(isSynthetic()), s.number, s.label, s.energyEv, s.wavelengthNm, s.oscillatorStrength, s.spinSquared, s.rotatoryStrengthLength, s.rotatoryStrengthVelocity, ...[s.electricDipole, s.electricDipoleVelocity, s.magneticDipole].flatMap((d) => [d?.x, d?.y, d?.z]), s.transitions.map((t) => `${t.from} ${t.direction || '->'} ${t.to} : ${t.coefficient}`).join('; ')]);
   download(csv([header, ...rows]), `${safeFilename()}_states.csv`, 'text/csv;charset=utf-8');
 });
-for (const series of ['uv', 'ecd']) {
-  $(`export-spectrum-${series}`).addEventListener('click', () => {
-    if (!state.spectrum) return;
-    try {
-      const summed = isOverlap() && $('overlap-sum').checked;
-      const sampled = summed
-        ? generateWavelengthOverlapSpectrum(overlapEntries(), { ...options(), normalizationDivisors: state.overlap.metadata.normalizationDivisors }).sum
-        : generateWavelengthSpectrum(states(), { ...options(), normalizationDivisors: state.spectrum.metadata.normalizationDivisors });
-      if (!sampled.points.length) throw new Error('This plot window contains no samples on the 0.5 nm grid. Widen the range.');
-      const spectrumName = isEmission() ? series === 'uv' ? 'fl' : 'cpl' : series;
-      download(csv(buildCurveRows(sampled, series)), `${summed ? 'all-files_sum' : safeFilename()}_${spectrumName}_0.5nm.csv`, 'text/csv;charset=utf-8');
-    } catch (error) { toast(error.message); }
-  });
+function downloadCurveCsv(channels, includeAllFiles) {
+  const intervalInput = $('csv-interval');
+  if (!intervalInput.reportValidity()) {
+    intervalInput.focus();
+    return;
+  }
+  const wavelengthStepNm = intervalInput.valueAsNumber;
+  try {
+    const sum = isOverlap() && $('overlap-sum').checked;
+    let series;
+    let filename;
+    if (sum || (includeAllFiles && isOverlap())) {
+      const sampled = generateWavelengthOverlapSpectrum(overlapEntries(), {
+        ...options(), wavelengthStepNm, normalizationDivisors: state.overlap.metadata.normalizationDivisors,
+      });
+      series = sum ? [{ spectrum: sampled.sum }] : sampled.series;
+      filename = sum ? 'all-files_sum' : 'all-files_overlap';
+    } else {
+      const spectrum = generateWavelengthSpectrum(states(), {
+        ...options(), wavelengthStepNm, normalizationDivisors: state.spectrum.metadata.normalizationDivisors,
+      });
+      series = [{ spectrum }];
+      filename = safeFilename();
+    }
+    const rows = buildCurrentCurveRows(series, channels, wavelengthStepNm);
+    if (rows.length < 2) throw new Error(`No samples fall inside this window at ${wavelengthStepNm} nm spacing. Choose a smaller CSV interval or widen the range.`);
+    const names = isEmission() ? { uv: 'fl', ecd: 'cpl' } : { uv: 'uv', ecd: 'ecd' };
+    const suffix = channels.map(channel => names[channel]).join('_');
+    download(csv(rows), `${filename}_${suffix}_${wavelengthStepNm}nm.csv`, 'text/csv;charset=utf-8');
+  } catch (error) { toast(error.message); }
+}
+$('export-current-csv').addEventListener('click', () => downloadCurveCsv(visibleChannels(), true));
+for (const channel of ['uv', 'ecd']) {
+  $(`export-spectrum-${channel}`).addEventListener('click', () => downloadCurveCsv([channel], false));
 }
 $('export-sticks').addEventListener('click', () => {
   if (!state.spectrum) return;
