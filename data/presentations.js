@@ -22,12 +22,19 @@
    ========================================================================== */
 window.PRESENTATIONS = [
 
-  { date: "2026-09-08", scope: "domestic", presenter: "中根 晴太", type: "Oral", example: false,
-    authors: `中根 晴太，王 哲，森 直`,
-    title: `ラダー型ピレン誘導体のエキシマー形成における配向と円偏光発光制御`, place: "神戸大学鶴甲第1キャンパス" },
-  { date: "2026-03-20", scope: "international", presenter: "Zhe Wang", type: "Invited",
-    title: `Example invited talk title`, meeting: `Example International Symposium on Physical Organic Chemistry`, place: "Seoul, Korea" },
-  { date: "2025-11-02", scope: "domestic", presenter: "Hanako Example", type: "Oral", example: true,
-    authors: `Jiro Demo, Hanako Example, Zhe Wang`,
-    title: `Example oral presentation title`, meeting: `Example Conference on Structural Organic Chemistry`, place: "Kyoto" }
+  { date: "2022-07-14", scope: "international", presenter: "Zhe Wang", type: "Poster", example: false,
+    authors: `Zhe Wang, Yuta Harada, Sayaka Hatano, Manabu Abe`,
+    title: `Long-lived Localized Singlet Diradicaloids with Carbon–Carbon π-Single Bonding (C–π–C) in Macrocyclic Structures`, meeting: `25th IUPAC Conference on Physical Organic Chemistry (PP93)`, place: "Hiroshima, Japan" },
+
+  { date: "2020-09-11", scope: "domestic", presenter: "Zhe Wang", type: "Poster", example: false,
+    authors: `Zhe Wang, Manabu Abe`,
+    title: `Long-lived Localized Diradicals Using Stretch Effect Induced by Macrocyclic Structure`, meeting: `Annual Meeting on Photochemistry 2020 (3P055)`, place: "Online" },
+
+  { date: "2019-09-27", scope: "domestic", presenter: "Zhe Wang", type: "Oral", example: false,
+    authors: `Zhe Wang, Manabu Abe`,
+    title: `Longer Lifetime of Cyclopentane-1,3-diyl Diradicals Using Stretch Effect Induced by Macrocyclic Structure`, meeting: `The 30th Symposium on Physical Organic Chemistry (3C04)`, place: "Osaka" },
+
+  { date: "2019-03-17", scope: "domestic", presenter: "Zhe Wang", type: "Oral", example: false,
+    authors: `Zhe Wang, Manabu Abe`,
+    title: `Long-lived Cyclopentane-1,3-diyl Diradicals Using Stretch Effect Induced by Macrocyclic Structures`, meeting: `The 99th CSJ Annual Meeting (2E3-06)`, place: "Kobe" }
 ];
