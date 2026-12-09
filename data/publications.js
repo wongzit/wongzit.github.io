@@ -33,6 +33,26 @@ window.PUBLICATIONS = [
   {
     "type": "paper",
     "year": 2026,
+    "title": "DiRadAtlas: A Curated Database and Research Platform of π-Conjugated Diradicals and Diradicaloids",
+    "tags": ["OA"],
+    "authors": "<span class=\"me\">Zhe Wang</span>,<sup>*</sup> Tadashi Mori<sup>*</sup>",
+    "venue": "<i>ChemRxiv</i>, <b>2026</b>.",
+    "journalFull": "ChemRxiv",
+    "issue": "",
+    "image": "assets/img/pubs/wang2026diradatlas.png",
+    "doi": "10.26434/chemrxiv.15013503/v1",
+    "links": {
+      "DOI": "https://doi.org/10.26434/chemrxiv.15013503/v1",
+      "PREPRINT": "https://doi.org/10.26434/chemrxiv.15013503/v1",
+      "PDF": "https://wongzit.github.io/assets/pdf/wang2026diradatlas.pdf",
+      "ESI": "https://wongzit.github.io/assets/pdf/wang2026diradatlas_esi.pdf"
+    },
+    "abstract": "Literature-reported properties of π-conjugated diradicals and diradicaloids are notoriously difficult to compare rigorously due to the use of disparate molecular models, computational ansatz, and experimental conditions. To address this, we developed DiRadAtlas, a webbased interactive database wherein each entry represents a specific compound or computational model as reported in the literature for a defined purpose. Utilizing AI-assisted extraction, we collected 70,569 property values from 1,001 primary sources, systematically cross-checking all values against the original documents. The resulting collection comprises 31,949 molecular entries and comprehensively covers diradical character, optical absorption, redox potentials, optical and electronic gaps, and singlet–triplet energy gaps. Through the web interface, researchers can browse by molecular scaffold and readily inspect the specific methods and conditions associated with each reported value. A local edition further enhances utility by adding search functions by property range, side-by-side comparisons, data plotting, and the export of selected observables with their corresponding references. Two case studies illustrate the utility of DiRadAtlas in identifying intra-family trends and examining methodological dependencies: (i) across three benzo-fused diindenoanthracene models, the magnitude of the calculated singlet–triplet energy gap decreases as diradical character increases; and (ii) a comparison of two unsubstituted zethrenes demonstrates the severe deviation in calculated singlet–triplet energy gaps for a single molecule, where restricting the calculation to a closed-shell treatment increased the gap energy threefold compared to a broken-symmetry approach, even when utilizing the identical density functional. DiRadAtlas is freely accessible to the community at https://wongzit.github.io/DiRadAtlas.",
+    "bibtex": "@article{wang2026diradatlas,\n  title = {DiRadAtlas: A Curated Database and Research Platform of π-Conjugated Diradicals and Diradicaloids},\n  author = {Wang, Zhe and Zhu, Yikun and Wei, Zheng and Mori, Tadashi},\n  journal = {ChemRxiv},\n  year = {2026},\n  volume = {},\n  issue = {},\n  pages = {},\n  doi = {10.26434/chemrxiv.15013503/v1}\n}"
+  },
+  {
+    "type": "paper",
+    "year": 2026,
     "title": "Poly(pentafulvalene)s: One-Dimensional Conjugated Hydrocarbons toward Stable and Narrow-Bandgap Polyenes",
     "tags": ["OA"],
     "authors": "Shu I. Takagi, Ibuki Nakamura, <span class=\"me\">Zhe Wang</span>, Masahiro Hayakawa, Ryosuke Kamimura, Akinori Saeki, Yuh Hijikata, Aiko Fukazawa<sup>*</sup>",
